@@ -28,3 +28,10 @@ Smaller ones, also fixed:
 - Resuming a LangGraph node re-runs it from the start, so dispatching tests and waiting for them had to become two nodes.
 - With an empty `TICK_SECRET`, an empty header matched it. Empty secrets now reject everything, and the JWT key
   must be at least 32 characters.
+- The default model alias `gemini-flash-latest` didn't exist for free-tier keys (404). The live evals caught it;
+  I listed the models my key can use and set `gemini-2.5-flash` explicitly.
+- `gemini-3.7-flash` returned 503 (overloaded) on the free tier, so I switched to `gemini-2.5-flash`.
+- 3 of 12 live tasks failed because the Coder added test files the Planner hadn't listed; the plan guardrail
+  blocked them as intended.
+- My first push was rejected because I had edited a file on GitHub; fixed with `git pull --rebase`.
+- Render couldn't reach MongoDB until I allowed `0.0.0.0/0` in Atlas network access.
