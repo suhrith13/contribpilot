@@ -1,6 +1,7 @@
 services:
   - type: web
     name: contribpilot-api
+    region: singapore
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile
@@ -61,5 +62,6 @@ services:
 
   - type: keyvalue
     name: contribpilot-cache
+    region: singapore
     plan: free
     ipAllowList: []
