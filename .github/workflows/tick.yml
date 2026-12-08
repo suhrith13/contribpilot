@@ -1,0 +1,23 @@
+name: tick
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Wake ContribPilot, poll reviews and run queued jobs
+        env:
+          API_URL: ${{ secrets.CONTRIBPILOT_API_URL }}
+          TICK_SECRET: ${{ secrets.TICK_SECRET }}
+          RUN_SCOUT: ${{ github.event.schedule == '17 3 * * *' }}
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 30 --retry-all-errors --max-time 120 \
+            -X POST "$API_URL/tasks/tick?scout=$RUN_SCOUT" -H "X-Tick-Secret: $TICK_SECRET"

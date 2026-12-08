@@ -1,0 +1,54 @@
+name: sandbox
+run-name: sandbox-${{ inputs.contribution_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      contribution_id:
+        required: true
+      repo:
+        required: true
+      branch:
+        required: true
+      callback_url:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Get ContribPilot sandbox files
+        uses: actions/checkout@v4
+        with:
+          path: contribpilot
+
+      - name: Get the branch to test
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.repo }}
+          ref: ${{ inputs.branch }}
+          path: target
+          persist-credentials: false
+
+      - name: Build image (network on, installs dependencies)
+        run: docker build -f contribpilot/sandbox/Dockerfile -t sandbox target
+
+      - name: Run tests (network off)
+        id: tests
+        run: |
+          set +e
+          timeout 900 docker run --rm --network none --memory 2g --cpus 2 sandbox > output.txt 2>&1
+          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Report result to ContribPilot
+        if: always()
+        env:
+          SECRET: ${{ secrets.SANDBOX_CALLBACK_SECRET }}
+          CALLBACK_URL: ${{ inputs.callback_url }}
+          CONTRIBUTION_ID: ${{ inputs.contribution_id }}
+          EXIT_CODE: ${{ steps.tests.outputs.exit_code }}
+        run: python3 contribpilot/sandbox/report.py
