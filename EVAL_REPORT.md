@@ -68,7 +68,12 @@ unfixed code (checked).
 
 | Metric | Result |
 |---|---|
-| Tasks resolved | fill in after running (needs `GEMINI_API_KEY`) |
-| Guardrail blocks | |
-| Total tokens | |
-| Paid-tier-equivalent cost | |
+| Tasks resolved | 9 / 12 (75%) |
+| Changes that passed the guardrails and also passed the hidden test | 9 / 9 |
+| Blocked by the plan guardrail | 3 (Coder added a test file the Planner hadn't listed) |
+| Total tokens | 12,571 (24 calls) |
+| Paid-tier-equivalent cost | $0.014 (actual cost $0, free tier) |
+| Model | gemini-2.5-flash |
+
+The eval makes a single attempt per task. The real workflow sends guardrail problems back to the Coder
+(up to 3 tries) and then escalates to a human. Next step: have the Planner list test files in its plan.
