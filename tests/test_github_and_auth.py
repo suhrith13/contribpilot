@@ -96,3 +96,9 @@ def test_empty_sandbox_secret_accepts_nothing(monkeypatch):
 
     monkeypatch.setattr(sandbox.get_settings(), "sandbox_callback_secret", "")
     assert sandbox.signature_is_valid(b"{}", sandbox.sign(b"{}")) is False
+
+def test_search_limit_does_not_affect_core_budget(clean_state):
+    headers = {"x-ratelimit-resource": "search", "x-ratelimit-remaining": "29", "x-ratelimit-reset": str(time.time() + 60)}
+    client = client_with(lambda request: httpx.Response(200, json={"items": []}, headers=headers))
+    client.search_issues("label:bug")
+    assert clean_state.get("github:rate_remaining") is None

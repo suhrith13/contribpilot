@@ -56,7 +56,9 @@ class GitHubClient:
                 raise RateLimited(429, f"GitHub budget low, resets at {int(reset_at)}")
 
     def remember_budget(self, response: httpx.Response) -> None:
-        """Store GitHub's rate-limit headers so every worker sees the same budget."""
+        """Store the main (core) rate-limit budget; search has its own small per-minute limit, so skip it."""
+        if response.headers.get("x-ratelimit-resource", "core") != "core":
+            return
         if "x-ratelimit-remaining" in response.headers:
             redis = get_redis()
             redis.set(RATE_KEY, response.headers["x-ratelimit-remaining"])
