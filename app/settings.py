@@ -15,7 +15,7 @@ class Settings(BaseSettings):
 
     llm_provider: str = "gemini"
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-flash-latest"
+    gemini_model: str = "gemini-3.7-flash"
     llm_timeout_seconds: int = 60
 
     embedding_provider: str = "fastembed"
