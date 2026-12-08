@@ -1,0 +1,55 @@
+scout:
+  issue_labels: ["good first issue", "help wanted"]
+  language: python
+  max_candidates_per_run: 20
+  min_repo_stars: 20
+  max_days_since_last_merge: 90
+  skip_assigned_issues: true
+  skip_issue_labels: ["wontfix", "duplicate", "invalid", "question"]
+  ai_ban_phrases:
+    - "no ai-generated"
+    - "ai-generated contributions are not accepted"
+    - "do not use ai"
+    - "ai generated code is not allowed"
+    - "llm-generated contributions"
+  skill_weight: 0.6
+  health_weight: 0.4
+
+workflow:
+  max_open_prs: 2
+  max_plan_revisions: 3
+  max_coder_attempts: 3
+  max_review_rounds: 5
+  max_graph_steps: 60
+  min_plan_confidence: 0.6
+  nudge_after_days: 7
+
+edits:
+  max_files_changed: 5
+  max_lines_changed: 200
+  protected_paths: [".github/", "setup.py", "pyproject.toml", "setup.cfg", "requirements", "Dockerfile", "Makefile", ".gitlab-ci"]
+  forbidden_code_patterns:
+    - "curl "
+    - "wget "
+    - "os.system("
+    - "subprocess"
+    - "eval("
+    - "exec("
+    - "base64.b64decode"
+    - "socket."
+    - "requests.post("
+
+memory:
+  compact_after_chars: 6000
+  keep_recent_comments: 4
+
+budget:
+  max_cost_usd_per_contribution: 0.50
+  input_usd_per_million_tokens: 0.30
+  output_usd_per_million_tokens: 2.50
+  min_github_rate_budget: 100
+
+search:
+  top_k: 8
+  candidates_per_retriever: 30
+  rrf_k: 60
