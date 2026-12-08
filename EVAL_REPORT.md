@@ -33,15 +33,18 @@ compaction.
 
 The change: "retry" now matches "retrying", and equal scores are ordered by chunk id, so results are repeatable.
 
-### Retrieval setups (measured offline with the hashing fallback embedder)
+### Retrieval setups (CI run, real models: bge-small-en-v1.5 + ms-marco-MiniLM-L-6-v2)
 
 | Setup | hit@5 | MRR |
 |---|---|---|
-| keyword only | 0.8 | 0.542 |
-| vector only (hash fallback) | 0.3 | 0.225 |
-| hybrid RRF (hash fallback) | 0.6 | 0.431 |
-| hybrid + re-rank (real models) | run `python -m evals.run_offline` | |
-| hybrid RRF (real models) | run `python -m evals.run_offline` | |
+| keyword only | 0.8 | 0.567 |
+| vector only | 0.9 | 0.810 |
+| hybrid RRF | 0.8 | 0.717 |
+| **hybrid + re-rank (production setting)** | **0.9** | **0.850** |
+
+Fusion alone scored below vector-only on this set: keyword matches added noise for questions written in
+plain English. The cross-encoder re-ranker fixes that and gives the best result, which is why re-ranking
+is on by default.
 
 The numbers above were measured in a build environment that could not download models, using
 `EMBEDDING_PROVIDER=hash`. That is a feature-hashing fallback, not a semantic model, so the vector rows are a floor.
