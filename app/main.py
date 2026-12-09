@@ -110,8 +110,8 @@ def me(user: dict = Depends(current_user)) -> dict:
 
 @app.get("/candidates")
 def candidates(user: dict = Depends(current_user)) -> list[dict]:
-    """Best-scoring open candidate issues."""
-    return db.fetch_all("SELECT * FROM candidates WHERE status = 'new' ORDER BY score DESC LIMIT 50")
+    """Most recently found open candidate issues first."""
+    return db.fetch_all("SELECT * FROM candidates WHERE status = 'new' ORDER BY created_at DESC, score DESC LIMIT 50")
 
 
 @app.post("/scout/run", status_code=202)
