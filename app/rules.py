@@ -16,6 +16,8 @@ class ScoutRules(BaseModel):
     skip_assigned_issues: bool
     skip_issue_labels: list[str]
     ai_ban_phrases: list[str]
+    claim_phrases: list[str]
+    frontend_title_prefixes: list[str]
     skill_weight: float
     health_weight: float
 

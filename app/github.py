@@ -95,6 +95,13 @@ class GitHubClient:
         """Search issues across GitHub."""
         return self.get_json("/search/issues", q=query, per_page=per_page, sort="updated")["items"]
 
+    def issue_comments(self, repo: str, number: int) -> list[str]:
+        """Return the text of every comment on an issue."""
+        return [
+            comment.get("body") or ""
+            for comment in self.get_json(f"/repos/{repo}/issues/{number}/comments", per_page=100)
+        ]
+
     def get_repo(self, repo: str) -> dict:
         """Return repository details such as stars and default branch."""
         return self.get_json(f"/repos/{repo}")

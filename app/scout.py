@@ -1,5 +1,6 @@
 import json
 import math
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -63,14 +64,38 @@ def repo_health(github: GitHubClient, repo: str, rules: ScoutRules) -> dict:
     return result
 
 
+FILE_MENTION = re.compile(r"[\w/.-]+\.(py|tsx|jsx|js|ts|vue|css|scss|html)\b")
+
+
+def is_frontend_only(issue: dict, rules: ScoutRules) -> bool:
+    """True for UI issues: a frontend title prefix, or file names that are all non-Python."""
+    title = issue["title"].lower()
+    if any(title.startswith(prefix) for prefix in rules.frontend_title_prefixes):
+        return True
+    extensions = {match.group(1) for match in FILE_MENTION.finditer(f"{issue['title']}\n{issue.get('body') or ''}")}
+    return bool(extensions) and "py" not in extensions
+
+
 def issue_is_usable(issue: dict, rules: ScoutRules) -> bool:
-    """Skip pull requests, assigned issues and labels we never want."""
+    """Skip PRs, assigned issues, unwanted labels, human-only issues and frontend-only issues."""
     labels = {label["name"].lower() for label in issue.get("labels", [])}
     if "pull_request" in issue:
         return False
     if rules.skip_assigned_issues and issue.get("assignee"):
         return False
-    return not labels.intersection(label.lower() for label in rules.skip_issue_labels)
+    if labels.intersection(label.lower() for label in rules.skip_issue_labels):
+        return False
+    if bans_ai(f"{issue['title']}\n{issue.get('body') or ''}", rules):
+        return False
+    return not is_frontend_only(issue, rules)
+
+
+def is_claimed(github: GitHubClient, repo: str, issue: dict, rules: ScoutRules) -> bool:
+    """True if someone already asked for the issue in a comment (many projects never use 'assignee')."""
+    if not issue.get("comments"):
+        return False
+    comments = " ".join(github.issue_comments(repo, issue["number"])).lower()
+    return any(phrase in comments for phrase in rules.claim_phrases)
 
 
 def save_candidate(repo: str, issue: dict, skill: float, health: float, rules: ScoutRules) -> None:
@@ -106,6 +131,8 @@ def run_scout(github: GitHubClient, profile: str | None = None) -> int:
             repo = issue["repository_url"].split("/repos/", 1)[1]
             health = repo_health(github, repo, rules)
             if health["score"] <= 0:
+                continue
+            if is_claimed(github, repo, issue, rules):
                 continue
             save_raw("issues", {"repo": repo, "issue": issue})
             skill = cosine(profile_vector, embed([f"{issue['title']}\n{issue.get('body') or ''}"[:2000]])[0])

@@ -5,13 +5,26 @@ scout:
   min_repo_stars: 20
   max_days_since_last_merge: 90
   skip_assigned_issues: true
-  skip_issue_labels: ["wontfix", "duplicate", "invalid", "question"]
+  skip_issue_labels: ["wontfix", "duplicate", "invalid", "question", "reserved-for-contributors", "never_stale", "pinned"]
   ai_ban_phrases:
     - "no ai-generated"
     - "ai-generated contributions are not accepted"
     - "do not use ai"
     - "ai generated code is not allowed"
     - "llm-generated contributions"
+    - "reserved for human contributors"
+    - "human contributors only"
+  claim_phrases:
+    - "i'd like to work on this"
+    - "i would like to work on this"
+    - "can i work on this"
+    - "can i take this"
+    - "assign it to me"
+    - "assign this to me"
+    - "i'm working on this"
+    - "i am working on this"
+    - "i'll take this"
+  frontend_title_prefixes: ["fix(frontend)", "feat(frontend)", "fix(ui)", "feat(ui)", "fix(web)", "feat(web)"]
   skill_weight: 0.6
   health_weight: 0.4
 

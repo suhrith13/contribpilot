@@ -82,3 +82,41 @@ def test_long_threads_keep_recent_comments_and_summarise_the_rest(fake_llm):
     summary, recent = compact(None, comments, None)
     assert summary["requested_changes"] == ["rename x"]
     assert [comment["id"] for comment in recent] == ["3", "4"]
+
+
+def scout_rules():
+    rules = get_rules().scout
+    rules.ai_ban_phrases = ["reserved for human contributors"]
+    return rules
+
+
+def test_issues_reserved_for_humans_are_skipped():
+    reserved = issue("good/repo", 9, "Fix x", body="Reserved for human contributors. Comment to claim it.")
+    assert scout.issue_is_usable(reserved, scout_rules()) is False
+
+
+def test_survey_and_pinned_threads_are_skipped():
+    survey = issue(
+        "good/repo", 10, "Send us your device data", labels=[{"name": "help wanted"}, {"name": "never_stale"}]
+    )
+    assert scout.issue_is_usable(survey, scout_rules()) is False
+
+
+def test_frontend_only_issues_are_skipped():
+    rules = scout_rules()
+    assert scout.issue_is_usable(issue("a/b", 1, "fix(frontend): button colour"), rules) is False
+    assert scout.issue_is_usable(issue("a/b", 2, "Crash", body="Error in src/App.tsx and src/api.ts"), rules) is False
+    assert scout.issue_is_usable(issue("a/b", 3, "Crash", body="Error in app/cli.py, see ui/App.tsx"), rules) is True
+
+
+def test_issue_claimed_in_a_comment_is_skipped():
+    comments = [{"body": "Hi! I'd like to work on this, could you assign it to me?"}]
+    github = GitHubClient(
+        http=httpx.Client(
+            base_url="https://api.github.test",
+            transport=httpx.MockTransport(lambda request: httpx.Response(200, json=comments)),
+        )
+    )
+    rules = scout_rules()
+    assert scout.is_claimed(github, "a/b", issue("a/b", 4, "Bug", comments=1), rules) is True
+    assert scout.is_claimed(github, "a/b", issue("a/b", 5, "Bug", comments=0), rules) is False
