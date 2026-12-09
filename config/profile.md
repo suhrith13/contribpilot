@@ -1,11 +1,7 @@
-Python developer focused on backend services, APIs, data pipelines and ML tooling.
+Python developer looking for small, well-defined fixes.
 
-Strong in: Python, FastAPI, SQL, PostgreSQL, pandas, NumPy, scikit-learn, PyTorch, MLflow, ONNX,
-pytest, Docker, Kubernetes basics, GitHub Actions CI/CD, AWS, REST APIs, Pydantic validation,
-LLM APIs (Claude, Gemini), agent tooling and MCP, TypeScript and React basics.
+Good at: Python, pytest, input validation, error messages, small bug fixes,
+missing tests, documentation fixes, type hints, CLI options.
 
-Prefers issues about: bug fixes, missing or failing tests, better error messages, input validation,
-small API or CLI features, data parsing, retries and error handling, documentation fixes,
-type hints and small refactors.
-
-Avoids: large redesigns, C extensions, GPU or CUDA code, mobile, Windows-only build problems.
+Prefers: issues that name the exact file and function, include steps to reproduce,
+and can be fixed in one or two files with a test.
