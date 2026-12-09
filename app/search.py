@@ -6,7 +6,7 @@ from app.embeddings import embed, rerank
 from app.rules import get_rules
 from app.settings import get_settings
 
-BATCH_SIZE = 64
+BATCH_SIZE = 16
 
 
 def chunk_text(chunk: Chunk) -> str:

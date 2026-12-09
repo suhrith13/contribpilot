@@ -40,7 +40,7 @@ def embed(texts: list[str]) -> list[list[float]]:
     """Turn texts into vectors with the configured provider."""
     if get_settings().embedding_provider == "hash":
         return [hash_embedding(text) for text in texts]
-    return [vector.tolist() for vector in fastembed_model().embed(texts)]
+    return [vector.tolist() for vector in fastembed_model().embed(texts, batch_size=8)]
 
 
 def rerank(query: str, documents: list[str]) -> list[float]:

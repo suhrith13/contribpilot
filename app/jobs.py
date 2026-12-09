@@ -34,11 +34,13 @@ def enqueue(kind: str, payload: dict, delay_seconds: int = 0) -> None:
 
 
 def claim_next() -> dict | None:
-    """Take the oldest ready job; SKIP LOCKED means two workers never take the same one."""
+    """Take the oldest ready job, or one whose worker died; SKIP LOCKED means two workers never take the same one."""
     return db.fetch_one(
         """UPDATE jobs SET status = 'running', attempts = attempts + 1, updated_at = now()
            WHERE id = (
-               SELECT id FROM jobs WHERE status = 'pending' AND run_after <= now()
+               SELECT id FROM jobs
+               WHERE (status = 'pending' AND run_after <= now())
+                  OR (status = 'running' AND updated_at < now() - interval '15 minutes')
                ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1
            )
            RETURNING *"""
