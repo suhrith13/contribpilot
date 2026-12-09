@@ -1,0 +1,90 @@
+{
+  "summary": {
+    "resolved": 9,
+    "total": 12,
+    "resolve_rate": 0.75,
+    "calls": 24,
+    "tokens": 12571,
+    "cost_usd": 0.0142433
+  },
+  "tasks": [
+    {
+      "task": "average_empty",
+      "resolved": false,
+      "problems": [
+        "edits files not in the approved plan: tests/test_stats.py"
+      ],
+      "seconds": 14.0
+    },
+    {
+      "task": "chunk_last_part",
+      "resolved": true,
+      "problems": [],
+      "seconds": 29.4
+    },
+    {
+      "task": "clamp_bounds",
+      "resolved": true,
+      "problems": [],
+      "seconds": 12.7
+    },
+    {
+      "task": "config_comments",
+      "resolved": false,
+      "problems": [
+        "edits files not in the approved plan: tests/test_config.py"
+      ],
+      "seconds": 9.4
+    },
+    {
+      "task": "file_extension",
+      "resolved": true,
+      "problems": [],
+      "seconds": 13.6
+    },
+    {
+      "task": "format_duration",
+      "resolved": true,
+      "problems": [],
+      "seconds": 20.0
+    },
+    {
+      "task": "merge_no_mutation",
+      "resolved": true,
+      "problems": [],
+      "seconds": 8.0
+    },
+    {
+      "task": "palindrome_punctuation",
+      "resolved": false,
+      "problems": [
+        "edits files not in the approved plan: tests/test_checks.py"
+      ],
+      "seconds": 10.0
+    },
+    {
+      "task": "parse_bool_case",
+      "resolved": true,
+      "problems": [],
+      "seconds": 6.9
+    },
+    {
+      "task": "retry_reraise",
+      "resolved": true,
+      "problems": [],
+      "seconds": 26.4
+    },
+    {
+      "task": "slug_dashes",
+      "resolved": true,
+      "problems": [],
+      "seconds": 27.8
+    },
+    {
+      "task": "word_count_spaces",
+      "resolved": true,
+      "problems": [],
+      "seconds": 25.9
+    }
+  ]
+}
