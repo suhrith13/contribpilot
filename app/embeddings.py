@@ -15,7 +15,7 @@ def fastembed_model():
     """Load the small local embedding model once (about 70 MB, runs on CPU)."""
     from fastembed import TextEmbedding
 
-    return TextEmbedding(EMBED_MODEL)
+    return TextEmbedding(EMBED_MODEL, threads=1)
 
 
 @lru_cache
@@ -23,7 +23,7 @@ def rerank_model():
     """Load the small local cross-encoder used for re-ranking."""
     from fastembed.rerank.cross_encoder import TextCrossEncoder
 
-    return TextCrossEncoder(RERANK_MODEL)
+    return TextCrossEncoder(RERANK_MODEL, threads=1)
 
 
 def hash_embedding(text: str) -> list[float]:
